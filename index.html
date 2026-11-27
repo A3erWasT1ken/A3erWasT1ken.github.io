@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Morse Trainer">
+  <meta name="description" content="Practice Morse code by listening, decoding, and tapping out messages.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <title>Morse Trainer</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--panel2:#1b2940;--text:#eef4ff;--muted:#a9b8ce;--accent:#62d6b5;--accent2:#91aaff;--bad:#ff858d;--line:#2b3b54;--gold:#f2ca7c}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{background:var(--bg);min-height:100%}
+    body{margin:0;background:radial-gradient(ellipse at 50% -12%,#203650 0,#0b1220 58%);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+    main{width:100%;max-width:640px;margin:0 auto;padding-top:15px}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+    .brand{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:850}
+    .status{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 9px;white-space:nowrap}
+    h1{font-size:clamp(31px,8vw,43px);line-height:1.02;letter-spacing:-.05em;margin:4px 0 9px;font-weight:850}
+    .subtitle{color:var(--muted);margin:0 0 21px;font-size:14px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#0b1525;padding:5px;border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+    .tab{border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:15px;font-weight:750;padding:12px 8px;min-height:46px}
+    .tab.active{background:var(--panel2);color:var(--text);box-shadow:0 2px 10px #0004}
+    .panel{background:linear-gradient(180deg,#172439,#121d2d);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 14px 35px #0003}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+    .eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:800}
+    .level{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0b1525;border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:15px}
+    .level button{min-height:39px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:13px;font-weight:700}
+    .level button.active{background:#2a3b55;color:var(--text)}
+    .challenge{border:1px solid #344862;background:linear-gradient(135deg,#1c2d43,#172438);border-radius:16px;padding:17px;margin:12px 0 14px}
+    .challenge-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em}
+    .challenge-text{font-size:clamp(25px,7vw,34px);font-weight:850;letter-spacing:.025em;text-align:center;overflow-wrap:anywhere;margin:8px 0 4px;min-height:42px}
+    .challenge-text.small{font-size:23px;letter-spacing:.06em}
+    .hint{text-align:center;color:var(--muted);font-size:12px;margin-top:7px}
+    button{font:inherit;cursor:pointer;touch-action:manipulation}
+    button:focus-visible,input:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+    .primary,.secondary,.quiet,.key{border:0;border-radius:13px;font-weight:800;min-height:48px;padding:12px 15px}
+    .primary{background:var(--accent);color:#08221c;box-shadow:0 5px 16px #62d6b522}
+    .primary:active,.key:active{transform:scale(.985)}
+    .secondary{background:#293d59;color:var(--text);border:1px solid #405674}
+    .quiet{background:transparent;color:var(--muted);border:1px solid var(--line);min-height:42px;padding:9px 12px;font-size:13px}
+    .full{width:100%}
+    .button-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .play-icon{font-size:17px;margin-right:6px}
+    .field-label{display:block;color:var(--muted);font-size:12px;font-weight:750;margin:15px 0 7px}
+    input[type=text]{width:100%;min-height:52px;border:1px solid #40536d;border-radius:13px;background:#0c1727;color:var(--text);font-size:17px;padding:12px 14px;outline:none}
+    input::placeholder{color:#71839c}
+    .feedback{display:none;border-radius:13px;padding:11px 13px;margin-top:12px;font-size:14px;font-weight:700}
+    .feedback.show{display:block}.feedback.good{background:#12382f;color:#9df1d7;border:1px solid #286c59}.feedback.bad{background:#3b2029;color:#ffb1b6;border:1px solid #78404b}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+    .stat{background:#101b2b;border:1px solid var(--line);border-radius:13px;padding:10px 8px;text-align:center}
+    .stat strong{display:block;font-size:19px;line-height:1.2}.stat span{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
+    .speed{display:flex;align-items:center;gap:12px;margin:15px 1px 3px;color:var(--muted);font-size:12px}
+    input[type=range]{width:100%;accent-color:var(--accent)}.speed strong{color:var(--text);min-width:49px;text-align:right;font-variant-numeric:tabular-nums}
+    .transmission{min-height:62px;border:1px dashed #526984;border-radius:13px;background:#0c1727;padding:12px 14px;font:700 21px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;overflow-wrap:anywhere;color:var(--accent);text-align:center}
+    .transmission.empty{color:#71839c;font:500 14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;display:flex;align-items:center;justify-content:center}
+    .keys{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+    .key{min-height:86px;background:#263a55;border:1px solid #49627f;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+    .key .symbol{font:850 35px/1 ui-monospace,monospace;color:var(--accent)}.key .keyname{font-size:11px;color:#c0cee0;letter-spacing:.08em;text-transform:uppercase}
+    .edit-keys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+    .edit-keys .quiet{font-size:11px;padding:8px 5px;min-height:42px}
+    .divider{height:1px;background:var(--line);margin:17px 0 13px}
+    .footer{text-align:center;color:#8192aa;font-size:11px;margin:17px 8px 0}
+    .footer button{background:none;border:0;color:var(--accent2);font-size:11px;text-decoration:underline;padding:0}
+    .hidden{display:none!important}
+    .toast{color:var(--muted);font-size:12px;text-align:center;margin:10px 0 0;min-height:17px}
+    @media(min-width:520px){.panel{padding:21px}.challenge{padding:20px}.subtitle{font-size:15px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">Morse Trainer</div><div class="status" id="appStatus">Practice mode</div></div>
+  <h1>Listen. Decode.<br>Transmit.</h1>
+  <p class="subtitle">Train your ear and your timing, one signal at a time.</p>
+
+  <div class="tabs" role="tablist" aria-label="Practice mode">
+    <button class="tab active" id="decodeTab" role="tab" aria-selected="true">Decode</button>
+    <button class="tab" id="encodeTab" role="tab" aria-selected="false">Encode</button>
+  </div>
+
+  <div class="panel">
+    <div class="section-head"><span class="eyebrow" id="modeTitle">Decode the signal</span><button class="quiet" id="newChallenge">New challenge ↻</button></div>
+    <div class="level" role="group" aria-label="Challenge type">
+      <button data-level="letter" class="active">Letters</button>
+      <button data-level="word">Words</button>
+      <button data-level="sentence">Sentences</button>
+    </div>
+
+    <section id="decodePane">
+      <div class="challenge">
+        <div class="challenge-label">Incoming transmission</div>
+        <div class="challenge-text" id="decodePrompt">Ready?</div>
+        <div class="hint">Listen carefully. The text is hidden.</div>
+      </div>
+      <div class="button-row">
+        <button class="primary" id="playSignal"><span class="play-icon">▶</span>Play Morse</button>
+        <button class="secondary" id="replaySignal">Replay ↻</button>
+      </div>
+      <label class="field-label" for="decodeAnswer">What did you hear?</label>
+      <input id="decodeAnswer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type the message…">
+      <div style="margin-top:10px"><button class="primary full" id="checkDecode">Check answer</button></div>
+      <div class="feedback" id="decodeFeedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="encodePane" class="hidden">
+      <div class="challenge">
+        <div class="challenge-label">Your message to transmit</div>
+        <div class="challenge-text" id="encodePrompt">A</div>
+        <div class="hint">Tap the dot and dash keys to spell it in Morse code.</div>
+      </div>
+      <div class="eyebrow" style="margin-bottom:8px">Your transmission</div>
+      <div class="transmission empty" id="morseDisplay">Your dots and dashes will appear here.</div>
+      <div class="keys">
+        <button class="key" id="dotKey"><span class="symbol">·</span><span class="keyname">Dot</span></button>
+        <button class="key" id="dashKey"><span class="symbol">—</span><span class="keyname">Dash</span></button>
+      </div>
+      <div class="edit-keys">
+        <button class="quiet" id="letterGap">Next letter</button>
+        <button class="quiet" id="wordGap">Word space</button>
+        <button class="quiet" id="backspace">⌫ Delete</button>
+      </div>
+      <div class="button-row" style="margin-top:10px">
+        <button class="secondary" id="clearMorse">Clear all</button>
+        <button class="secondary" id="playAttempt">▶ Play mine</button>
+      </div>
+      <div style="margin-top:10px"><button class="primary full" id="checkEncode">Check encoding</button></div>
+      <div class="feedback" id="encodeFeedback" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="stats" aria-label="Practice statistics">
+    <div class="stat"><strong id="correctStat">0</strong><span>Correct</span></div>
+    <div class="stat"><strong id="attemptStat">0</strong><span>Attempts</span></div>
+    <div class="stat"><strong id="streakStat">0</strong><span>Streak</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="section-head" style="margin:0"><span class="eyebrow">Playback speed</span><strong id="speedValue" style="font-size:13px">12 WPM</strong></div>
+    <div class="speed"><span>Slow</span><input id="speedSlider" type="range" min="5" max="25" step="1" value="12" aria-label="Morse playback speed"><span>Fast</span></div>
+    <div class="toast" id="speedHint">Adjust the signal speed to suit your practice.</div>
+  </div>
+
+  <p class="footer">Made for touch screens · Progress stays on this device while this page is open.<br><button id="showGuide">How to use the encoder</button></p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const MORSE = {
+    A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....', I:'..', J:'.---', K:'-.-', L:'.-..', M:'--',
+    N:'-.', O:'---', P:'.--.', Q:'--.-', R:'.-.', S:'...', T:'-', U:'..-', V:'...-', W:'.--', X:'-..-', Y:'-.--', Z:'--..',
+    '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.'
+  };
+  const WORDS = ['SIGNAL','RADIO','BEACON','NORTH','SOUTH','LIGHT','STORM','BRAVE','QUIET','WATER','MOUNTAIN','PLANET','ORBIT','BRIDGE','CIPHER','VECTOR','CAMP','FIELD','NIGHT','MORNING','MESSAGE','LISTEN','ANSWER','TRAVEL','POCKET','BUTTON','ORANGE','WINDOW','GARDEN','ROCKET','OCEAN','FOREST','THUNDER','POINTER','COMPASS','HARBOR','SILVER','CASTLE','MARKET','TUNNEL','PLAN','FIRE','STONE','TRAIN','CLOUD','PAPER','CLOCK','SECRET','FRIEND','PUZZLE'];
+  const SENTENCES = ['MORSE CODE TAKES PRACTICE','THE RADIO IS ON','MEET ME AT NOON','SEND A CLEAR SIGNAL','LISTEN BEFORE YOU ANSWER','THE LIGHT IS GREEN','WE WILL START AT DAWN','A QUICK MESSAGE CAN TRAVEL FAR','KEEP YOUR SIGNAL STEADY','PRACTICE MAKES YOU FASTER','THE NORTH STAR IS BRIGHT','WAIT FOR THE NEXT SIGNAL'];
+  const $ = id => document.getElementById(id);
+  let mode = 'decode', level = 'letter', target = 'A', morseInput = '', speed = 12;
+  let correct = 0, attempts = 0, streak = 0, submitted = false, audioContext = null, playTimer = null;
+
+  function normalizeText(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+  function encodeText(s){
+    return normalizeText(s).split(' ').map(word => [...word].map(ch => MORSE[ch] || '').join(' ')).join(' / ');
+  }
+  function normalizeMorse(s){ return String(s||'').trim().replace(/\s*\/\s*/g,' / ').replace(/\s+/g,' '); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function makeTarget(){
+    if(level==='letter') return String.fromCharCode(65+Math.floor(Math.random()*26));
+    if(level==='word') return pick(WORDS);
+    return pick(SENTENCES);
+  }
+  function resetFeedback(){
+    submitted=false;
+    ['decodeFeedback','encodeFeedback'].forEach(id=>{const el=$(id);el.className='feedback';el.textContent='';});
+  }
+  function newChallenge(){
+    target=makeTarget(); morseInput=''; resetFeedback();
+    $('decodePrompt').textContent='Ready to listen';
+    $('decodeAnswer').value=''; $('encodePrompt').textContent=target;
+    renderMorse();
+    $('decodeAnswer').disabled=false; $('checkDecode').disabled=false; $('checkEncode').disabled=false;
+    if(mode==='decode') $('decodeAnswer').focus({preventScroll:true});
+  }
+  function setMode(next){
+    mode=next;
+    $('decodeTab').classList.toggle('active',mode==='decode');$('encodeTab').classList.toggle('active',mode==='encode');
+    $('decodeTab').setAttribute('aria-selected',String(mode==='decode'));$('encodeTab').setAttribute('aria-selected',String(mode==='encode'));
+    $('decodePane').classList.toggle('hidden',mode!=='decode');$('encodePane').classList.toggle('hidden',mode!=='encode');
+    $('modeTitle').textContent=mode==='decode'?'Decode the signal':'Encode the message';
+    newChallenge();
+  }
+  function updateStats(){ $('correctStat').textContent=correct;$('attemptStat').textContent=attempts;$('streakStat').textContent=streak; }
+  function setFeedback(id,good,message){ const el=$(id);el.textContent=message;el.className='feedback show '+(good?'good':'bad'); }
+  function finishCheck(good,feedbackId){
+    if(submitted) return;
+    submitted=true;attempts++;
+    if(good){correct++;streak++;}else{streak=0;}
+    updateStats();
+    if(feedbackId==='decodeFeedback'){
+      setFeedback(feedbackId,good,good?'Correct. You decoded the transmission.':`Not quite. The message was: ${target}`);
+      $('decodeAnswer').disabled=true;
+    } else {
+      setFeedback(feedbackId,good,good?'Correct. Your Morse sequence is accurate.':`Not quite. Correct sequence: ${encodeText(target)}`);
+    }
+  }
+  function checkDecode(){
+    if(submitted)return;
+    const answer=normalizeText($('decodeAnswer').value);
+    if(!answer){setFeedback('decodeFeedback',false,'Enter what you heard before checking.');return;}
+    finishCheck(answer===normalizeText(target),'decodeFeedback');
+  }
+  function checkEncode(){
+    if(submitted)return;
+    if(!morseInput.trim()){setFeedback('encodeFeedback',false,'Tap the dot and dash keys to enter your sequence.');return;}
+    finishCheck(normalizeMorse(morseInput)===encodeText(target),'encodeFeedback');
+  }
+  function renderMorse(){
+    const el=$('morseDisplay');
+    if(!morseInput){el.textContent='Your dots and dashes will appear here.';el.classList.add('empty');}
+    else{el.textContent=morseInput.replace(/\./g,'·').replace(/-/g,'—');el.classList.remove('empty');}
+  }
+  function addSymbol(symbol){if(submitted)return;morseInput+=symbol;renderMorse();}
+  function addSeparator(separator){
+    if(submitted||!morseInput.trim())return;
+    if(separator===' '){if(!morseInput.endsWith(' ')&&!morseInput.endsWith('/'))morseInput+=' ';}
+    else {morseInput=morseInput.replace(/\s+$/,'');if(morseInput&&!morseInput.endsWith('/'))morseInput+=' / ';}
+    renderMorse();
+  }
+  function getAudio(){
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx) throw new Error('Audio playback is not supported in this browser.');
+    if(!audioContext)audioContext=new AudioCtx();
+    return audioContext;
+  }
+  async function playMorse(text){
+    const ctx=getAudio();
+    if(ctx.state==='suspended')await ctx.resume();
+    if(playTimer)clearTimeout(playTimer);
+    const unit=1.2/speed, start=ctx.currentTime+0.08, frequency=650;
+    let t=start;
+    const words=normalizeText(text).split(' ');
+    words.forEach((word,wi)=>{
+      [...word].forEach((ch,ci)=>{
+        const code=MORSE[ch]; if(!code)return;
+        [...code].forEach((symbol,si)=>{
+          const duration=(symbol==='.'?1:3)*unit;
+          const osc=ctx.createOscillator(), gain=ctx.createGain();
+          osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0.0001,t);
+          gain.gain.exponentialRampToValueAtTime(0.19,t+0.008);
+          gain.gain.setValueAtTime(0.19,Math.max(t+0.009,t+duration-0.012));
+          gain.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+          osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+0.015);
+          t+=duration;
+          if(si<code.length-1)t+=unit;
+        });
+        if(ci<word.length-1)t+=3*unit;
+      });
+      if(wi<words.length-1)t+=7*unit;
+    });
+    const ms=Math.max(0,(t-ctx.currentTime)*1000);
+    $('appStatus').textContent='Playing signal…';
+    playTimer=setTimeout(()=>$('appStatus').textContent='Practice mode',ms+100);
+  }
+  function playUserSequence(){
+    const text=normalizeMorse(morseInput);
+    if(!text){setFeedback('encodeFeedback',false,'Enter a sequence before playing it.');return;}
+    // Decode the submitted Morse sequence for playback while preserving its word gaps.
+    const reverse=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+    const decoded=text.split(' / ').map(word=>word.split(' ').map(code=>reverse[code]||'').join('')).join(' ');
+    if(!decoded){setFeedback('encodeFeedback',false,'Add valid Morse letters before playing.');return;}
+    playMorse(decoded);
+  }
+
+  $('decodeTab').addEventListener('click',()=>setMode('decode'));
+  $('encodeTab').addEventListener('click',()=>setMode('encode'));
+  document.querySelectorAll('[data-level]').forEach(btn=>btn.addEventListener('click',()=>{
+    level=btn.dataset.level;document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('active',b===btn));newChallenge();
+  }));
+  $('newChallenge').addEventListener('click',newChallenge);
+  $('playSignal').addEventListener('click',()=>playMorse(target).catch(e=>setFeedback('decodeFeedback',false,e.message)));
+  $('replaySignal').addEventListener('click',()=>playMorse(target).catch(e=>setFeedback('decodeFeedback',false,e.message)));
+  $('checkDecode').addEventListener('click',checkDecode);
+  $('decodeAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')checkDecode();});
+  $('dotKey').addEventListener('click',()=>addSymbol('.'));
+  $('dashKey').addEventListener('click',()=>addSymbol('-'));
+  $('letterGap').addEventListener('click',()=>addSeparator(' '));
+  $('wordGap').addEventListener('click',()=>addSeparator('/'));
+  $('backspace').addEventListener('click',()=>{if(!submitted){morseInput=morseInput.slice(0,-1);renderMorse();}});
+  $('clearMorse').addEventListener('click',()=>{if(!submitted){morseInput='';renderMorse();}});
+  $('playAttempt').addEventListener('click',playUserSequence);
+  $('checkEncode').addEventListener('click',checkEncode);
+  $('speedSlider').addEventListener('input',e=>{speed=Number(e.target.value);$('speedValue').textContent=speed+' WPM';});
+  $('showGuide').addEventListener('click',()=>alert('Encoder guide\n\n1. Tap Dot or Dash for each Morse symbol.\n2. Tap Next letter between letters in the same word.\n3. Tap Word space between words.\n4. Use Delete or Clear all to correct your sequence.\n5. Tap Check encoding when finished.'));
+
+  newChallenge();updateStats();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').then(()=>{$('appStatus').textContent='Offline ready';}).catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
